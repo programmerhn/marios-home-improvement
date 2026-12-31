@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mario's Home Improvement LLC">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6DC8C" />
+      <stop offset="45%" stop-color="#C9A227" />
+      <stop offset="100%" stop-color="#9A7611" />
+    </linearGradient>
+    <linearGradient id="navy" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#132642" />
+      <stop offset="100%" stop-color="#0B1829" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded navy badge -->
+  <rect width="64" height="64" rx="14" fill="url(#navy)" />
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="url(#gold)" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Chimney -->
+  <path d="M18 16.5h6.5v6.8L18 27.6z" fill="url(#gold)" />
+
+  <!-- Roof -->
+  <path
+    d="M8.5 29.5L32 12l23.5 17.5"
+    fill="none"
+    stroke="url(#gold)"
+    stroke-width="5.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Center Wrench (bold hero silhouette for 16px legibility) -->
+  <path
+    d="M28.2 26.8a5.8 5.8 0 0 0 1.4 7.7v11.1a2.4 2.4 0 0 0 4.8 0V34.5a5.8 5.8 0 0 0 1.4-7.7l-2.3 2.5a1.9 1.9 0 0 1-3 0z"
+    fill="url(#gold)"
+  />
+
+  <!-- Left simplified tool silhouette (chisel / pliers) -->
+  <rect x="17" y="31.5" width="4.4" height="16.5" rx="2.2" fill="url(#gold)" opacity="0.92" />
+  <path d="M15.4 31.5h7.6l-1.3-4.6h-5z" fill="url(#gold)" opacity="0.92" />
+
+  <!-- Right simplified tool silhouette (paintbrush) -->
+  <path
+    d="M42.6 35.5c0-3 1.4-5.2 2.9-5.2s2.9 2.2 2.9 5.2v2.7h1.4v9.8h-8.6v-9.8h1.4z"
+    fill="url(#gold)"
+    opacity="0.92"
+  />
+
+  <!-- Baseline -->
+  <rect x="10" y="51.5" width="44" height="3.2" rx="1.6" fill="url(#gold)" />
+</svg>

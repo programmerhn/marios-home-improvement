@@ -1,5 +1,5 @@
-import { useState, useEffect, createContext, useContext } from "react";
-import { motion } from "motion/react";
+import { useState, useEffect, useRef, createContext, useContext } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Phone,
   Mail,
@@ -31,9 +31,22 @@ import {
   DollarSign,
   FileCheck,
   Landmark,
+  ChevronLeft,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import logoImg from "@/imports/Logo.jpg";
+import galeria1 from "@/imports/galeria1.jpg";
+import galeria2 from "@/imports/galeria2.jpg";
+import galeria3 from "@/imports/galeria3.jpg";
+import galeria4 from "@/imports/galeria4.jpg";
+import galeria5 from "@/imports/galeria5.jpg";
+import galeria6 from "@/imports/galeria6.jpg";
+import galeria7 from "@/imports/galeria7.jpg";
+import galeria8 from "@/imports/galeria8.jpg";
+import galeria9 from "@/imports/galeria9.jpg";
+import galeria10 from "@/imports/galeria10.jpg";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -148,7 +161,18 @@ const T = {
     gallery: {
       label: "Our Work",
       heading: "Project Gallery",
-      items: ["Kitchen Remodel", "Bathroom Renovation", "Full Home Restoration", "Exterior Work", "Demolition Project", "Drywall & Paint"],
+      items: [
+        "Roof Tear-Off",
+        "Roof Decking & Repair",
+        "Deck & Exterior Steps",
+        "Kitchen Remodel",
+        "Fireplace Installation",
+        "Hardwood Floor Installation",
+        "Living Room Flooring",
+        "Full Room Flooring",
+        "Carpet Removal & Prep",
+        "Commercial Interior Finish",
+      ],
     },
     contact: {
       label: "Get In Touch",
@@ -302,7 +326,18 @@ const T = {
     gallery: {
       label: "Nuestro Trabajo",
       heading: "Galería de Proyectos",
-      items: ["Remodelación de Cocina", "Renovación de Baño", "Restauración Completa", "Trabajo Exterior", "Proyecto de Demolición", "Drywall y Pintura"],
+      items: [
+        "Retiro de Techo",
+        "Reparación de Techo",
+        "Escaleras y Terraza Exterior",
+        "Remodelación de Cocina",
+        "Instalación de Chimenea",
+        "Instalación de Piso de Madera",
+        "Piso en Sala Principal",
+        "Renovación de Pisos",
+        "Retiro de Alfombra y Preparación",
+        "Acabado Interior Comercial",
+      ],
     },
     contact: {
       label: "Contáctenos",
@@ -371,6 +406,7 @@ function useT() {
 
 const PHONE = "(571) 274-2030";
 const EMAIL = "mhomeimprovementllc@gmail.com";
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61588084812029";
 
 const SERVICE_IMAGES = [
   "1504307651254-35680f356dfd",
@@ -386,12 +422,16 @@ const SERVICE_IMAGES = [
 const SERVICE_ICONS = [Hammer, Home, Droplets, Zap, PaintBucket, Wrench, HardHat, Building2];
 
 const GALLERY_IMAGES = [
-  "1484154218962-a197022b5858",
-  "1600566752355-35792bedcfea",
-  "1600585154340-be6161a56a0c",
-  "1503387762-592deb58ef4e",
-  "1504307651254-35680f356dfd",
-  "1558618666-fcd25c85cd64",
+  galeria1,
+  galeria2,
+  galeria3,
+  galeria4,
+  galeria5,
+  galeria6,
+  galeria7,
+  galeria8,
+  galeria9,
+  galeria10,
 ];
 
 const HERO_IMAGES = [
@@ -619,62 +659,107 @@ function Nav() {
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
 function Hero() {
-  const [slide, setSlide] = useState(0);
+  const [state, setState] = useState({ index: 0, prevIndex: 0, tick: 0 });
   const t = useT();
+  const { index: slide, prevIndex, tick } = state;
 
+  // Preload all hero images once so no frame ever flashes while decoding
   useEffect(() => {
-    const timer = setInterval(() => setSlide((s) => (s + 1) % 3), 5000);
-    return () => clearInterval(timer);
+    HERO_IMAGES.forEach((img) => {
+      const preload = new Image();
+      preload.src = `https://images.unsplash.com/photo-${img}?w=1800&h=1000&fit=crop&auto=format`;
+    });
   }, []);
 
+  const goToSlide = (next: number) => {
+    setState((s) =>
+      next === s.index ? s : { index: next, prevIndex: s.index, tick: s.tick + 1 }
+    );
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setState((s) => ({
+        index: (s.index + 1) % HERO_IMAGES.length,
+        prevIndex: s.index,
+        tick: s.tick + 1,
+      }));
+    }, 6500);
+    return () => clearTimeout(timer);
+  }, [tick]);
+
   const current = t.hero.slides[slide];
+  const prevSrc = `https://images.unsplash.com/photo-${HERO_IMAGES[prevIndex]}?w=1800&h=1000&fit=crop&auto=format`;
+  const currSrc = `https://images.unsplash.com/photo-${HERO_IMAGES[slide]}?w=1800&h=1000&fit=crop&auto=format`;
 
   return (
-    <section id="home" className="relative min-h-[88vh] flex items-center overflow-hidden">
-      {HERO_IMAGES.map((img, i) => (
+    <section id="home" className="relative min-h-[88vh] flex items-center overflow-hidden bg-background">
+      {/* Dual-layer seamless crossfade: static opaque base + fresh top layer fading 0 -> 1 */}
+      <div className="absolute inset-0">
+        <img
+          src={prevSrc}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="sync"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
         <motion.div
-          key={i}
-          className="absolute inset-0"
-          animate={{ opacity: i === slide ? 1 : 0 }}
-          transition={{ duration: 1.4, ease: "easeInOut" }}
-          style={{ pointerEvents: i === slide ? "auto" : "none" }}
+          key={tick}
+          className="absolute inset-0 will-change-opacity"
+          initial={tick === 0 ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 2.2, ease: [0.4, 0, 0.2, 1] }}
         >
-          <motion.img
-            src={`https://images.unsplash.com/photo-${img}?w=1800&h=1000&fit=crop&auto=format`}
-            alt={t.hero.slides[i].tag}
+          <img
+            src={currSrc}
+            alt={t.hero.slides[slide].tag}
+            loading="eager"
+            decoding="sync"
             className="w-full h-full object-cover"
-            animate={{ scale: i === slide ? 1.06 : 1 }}
-            transition={{ duration: 6, ease: "easeOut" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/75 to-transparent" />
         </motion.div>
-      ))}
+        {/* Single static overlay so brightness stays perfectly constant during transitions */}
+        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-background/95 via-background/75 to-transparent pointer-events-none" />
+      </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-24 w-full">
         <div className="max-w-2xl">
-          <div
-            className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary px-4 py-2 text-xs font-bold uppercase tracking-widest mb-6"
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
-          >
-            <Star size={12} fill="currentColor" />
-            {current.tag}
-          </div>
+          <div className="min-h-[210px] sm:min-h-[250px] md:min-h-[300px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={slide}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+              >
+                <div
+                  className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary px-4 py-2 text-xs font-bold uppercase tracking-widest mb-6"
+                  style={{ fontFamily: "'Montserrat', sans-serif" }}
+                >
+                  <Star size={12} fill="currentColor" />
+                  {current.tag}
+                </div>
 
-          <h1
-            className="text-foreground font-black leading-none mb-6"
-            style={{
-              fontFamily: "'Montserrat', sans-serif",
-              fontSize: "clamp(2.6rem, 7vw, 5.5rem)",
-              lineHeight: 1.0,
-            }}
-          >
-            {current.heading.map((line, i) => (
-              <span key={i}>
-                {i === 1 ? <span className="text-primary">{line}</span> : line}
-                <br />
-              </span>
-            ))}
-          </h1>
+                <h1
+                  className="text-foreground font-black leading-none mb-6"
+                  style={{
+                    fontFamily: "'Montserrat', sans-serif",
+                    fontSize: "clamp(2.6rem, 7vw, 5.5rem)",
+                    lineHeight: 1.0,
+                  }}
+                >
+                  {current.heading.map((line, i) => (
+                    <span key={i}>
+                      {i === 1 ? <span className="text-primary">{line}</span> : line}
+                      <br />
+                    </span>
+                  ))}
+                </h1>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <p
             className="text-foreground/70 text-lg leading-relaxed mb-10 max-w-lg"
@@ -703,11 +788,11 @@ function Hero() {
       </div>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-10">
-        {[0, 1, 2].map((i) => (
+        {HERO_IMAGES.map((_, i) => (
           <button
             key={i}
-            onClick={() => setSlide(i)}
-            className={`transition-all duration-300 ${
+            onClick={() => goToSlide(i)}
+            className={`transition-all duration-500 ${
               i === slide ? "w-8 h-2 bg-primary" : "w-2 h-2 bg-foreground/30 hover:bg-primary/50"
             }`}
             aria-label={`Slide ${i + 1}`}
@@ -1048,7 +1133,7 @@ function CTABanner() {
             <Phone size={20} /> {PHONE}
           </a>
           <a
-            href={`mailto:${EMAIL}`}
+            href="#contact"
             className="flex items-center gap-3 border-2 border-primary text-primary px-8 py-5 font-bold uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-colors text-sm"
             style={{ fontFamily: "'Montserrat', sans-serif" }}
           >
@@ -1119,8 +1204,150 @@ function WhyUs() {
 
 // ─── Gallery ──────────────────────────────────────────────────────────────────
 
+function GalleryLightbox({
+  index,
+  onClose,
+  onNavigate,
+}: {
+  index: number | null;
+  onClose: () => void;
+  onNavigate: (next: number) => void;
+}) {
+  const t = useT();
+  const { lang } = useLang();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [origin, setOrigin] = useState("50% 50%");
+  const total = GALLERY_IMAGES.length;
+
+  // Open / close the native modal dialog in sync with state
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (index !== null && !dialog.open) dialog.showModal();
+    if (index === null && dialog.open) dialog.close();
+  }, [index]);
+
+  // Reset zoom whenever the photo changes
+  useEffect(() => {
+    setZoomed(false);
+    setOrigin("50% 50%");
+  }, [index]);
+
+  const prev = () => index !== null && onNavigate((index - 1 + total) % total);
+  const next = () => index !== null && onNavigate((index + 1) % total);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+  };
+
+  const updateOrigin = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setOrigin(`${x}% ${y}%`);
+  };
+
+  const labels =
+    lang === "es"
+      ? { close: "Cerrar", prev: "Foto anterior", next: "Foto siguiente", zoomIn: "Clic para ampliar", zoomOut: "Clic para reducir" }
+      : { close: "Close", prev: "Previous photo", next: "Next photo", zoomIn: "Click to zoom in", zoomOut: "Click to zoom out" };
+
+  const btn =
+    "flex items-center justify-center w-12 h-12 rounded-full bg-background/70 border border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground transition-colors";
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="gallery-lightbox"
+      aria-label={index !== null ? t.gallery.items[index] : t.gallery.heading}
+      {...({ closedby: "any" } as Record<string, string>)}
+      onClose={onClose}
+      onKeyDown={handleKeyDown}
+      onClick={(e) => {
+        // Full-screen dialog: clicks on the empty area act as light dismiss in every browser
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {index !== null && (
+        <div className="relative w-full h-full flex flex-col items-center justify-center gap-4 p-4 md:p-10 pointer-events-none">
+          {/* Top bar */}
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-auto">
+            <span
+              className="text-foreground/80 text-sm font-semibold tracking-widest"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              {index + 1} / {total}
+            </span>
+            <button type="button" autoFocus onClick={onClose} aria-label={labels.close} className={btn}>
+              <X size={22} />
+            </button>
+          </div>
+
+          {/* Image */}
+          <div
+            className={`relative overflow-hidden max-w-[92vw] max-h-[78vh] pointer-events-auto shadow-2xl ${zoomed ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+            onClick={(e) => {
+              updateOrigin(e);
+              setZoomed((z) => !z);
+            }}
+            onPointerMove={(e) => zoomed && updateOrigin(e)}
+            title={zoomed ? labels.zoomOut : labels.zoomIn}
+          >
+            <motion.img
+              key={index}
+              src={GALLERY_IMAGES[index]}
+              alt={t.gallery.items[index]}
+              className="block max-w-[92vw] max-h-[78vh] w-auto h-auto object-contain select-none"
+              draggable={false}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: zoomed ? 2.2 : 1 }}
+              transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+              style={{ transformOrigin: origin }}
+            />
+          </div>
+
+          {/* Caption */}
+          <div className="flex items-center gap-3 pointer-events-auto">
+            <div className="w-6 h-0.5 bg-primary" />
+            <span
+              className="text-foreground font-bold text-sm uppercase tracking-wider"
+              style={{ fontFamily: "'Montserrat', sans-serif" }}
+            >
+              {t.gallery.items[index]}
+            </span>
+            <span className="text-foreground/50 hidden sm:flex items-center gap-1 text-xs">
+              {zoomed ? <ZoomOut size={14} /> : <ZoomIn size={14} />}
+              {zoomed ? labels.zoomOut : labels.zoomIn}
+            </span>
+          </div>
+
+          {/* Prev / Next */}
+          <button
+            type="button"
+            onClick={prev}
+            aria-label={labels.prev}
+            className={`${btn} absolute left-3 md:left-6 top-1/2 -translate-y-1/2 pointer-events-auto`}
+          >
+            <ChevronLeft size={26} />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label={labels.next}
+            className={`${btn} absolute right-3 md:right-6 top-1/2 -translate-y-1/2 pointer-events-auto`}
+          >
+            <ChevronRight size={26} />
+          </button>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
 function Gallery() {
-  const [active, setActive] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
   const t = useT();
   return (
     <section id="gallery" className="bg-card py-24 px-6">
@@ -1136,47 +1363,57 @@ function Gallery() {
           <SectionHeading>{t.gallery.heading}</SectionHeading>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-14">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mt-14">
           {GALLERY_IMAGES.map((img, i) => {
-            const col = i % 3;
+            const col = i % 5;
             const slideFrom =
-              col === 0 ? { x: -80, opacity: 0 } :
-              col === 2 ? { x: 80, opacity: 0 } :
-                          { y: 80, opacity: 0 };
+              col === 0 ? { x: -40, opacity: 0 } :
+              col === 4 ? { x: 40, opacity: 0 } :
+                          { y: 40, opacity: 0 };
             return (
             <motion.div
               key={i}
-              className="relative aspect-square overflow-hidden bg-secondary cursor-pointer"
+              className="relative aspect-square overflow-hidden bg-secondary"
               initial={slideFrom}
               whileInView={{ x: 0, y: 0, opacity: 1 }}
               viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: Math.floor(i / 3) * 0.15, ease: "easeOut" }}
-              onMouseEnter={() => setActive(i)}
-              onMouseLeave={() => setActive(null)}
+              transition={{ duration: 0.55, delay: col * 0.06, ease: "easeOut" }}
             >
-              <img
-                src={`https://images.unsplash.com/photo-${img}?w=600&h=600&fit=crop&auto=format`}
-                alt={t.gallery.items[i]}
-                className={`w-full h-full object-cover transition-transform duration-500 ${active === i ? "scale-110" : "scale-100"}`}
-              />
-              <div
-                className={`absolute inset-0 bg-background/70 flex items-end p-5 transition-opacity duration-300 ${active === i ? "opacity-100" : "opacity-0"}`}
+              <button
+                type="button"
+                onClick={() => setOpen(i)}
+                aria-label={t.gallery.items[i]}
+                className="group block w-full h-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
               >
-                <div>
-                  <div className="w-6 h-0.5 bg-primary mb-2" />
-                  <span
-                    className="text-foreground font-bold text-sm uppercase tracking-wider"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    {t.gallery.items[i]}
-                  </span>
+                <img
+                  src={img}
+                  alt={t.gallery.items[i]}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 group-focus-visible:scale-110"
+                />
+                <div className="absolute inset-0 bg-background/70 flex flex-col justify-between p-5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
+                  <div className="self-end flex items-center justify-center w-10 h-10 rounded-full border border-primary/60 text-primary bg-background/60">
+                    <ZoomIn size={18} />
+                  </div>
+                  <div className="text-left">
+                    <div className="w-6 h-0.5 bg-primary mb-2" />
+                    <span
+                      className="text-foreground font-bold text-sm uppercase tracking-wider"
+                      style={{ fontFamily: "'Montserrat', sans-serif" }}
+                    >
+                      {t.gallery.items[i]}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </button>
             </motion.div>
             );
           })}
         </div>
       </div>
+
+      <GalleryLightbox index={open} onClose={() => setOpen(null)} onNavigate={setOpen} />
     </section>
   );
 }
@@ -1552,40 +1789,66 @@ function WhatsAppFloat() {
     return () => observer.disconnect();
   }, []);
 
-  const tooltip = lang === "es" ? "Escríbenos por WhatsApp" : "Chat on WhatsApp";
+  const whatsappTooltip = lang === "es" ? "Escríbenos por WhatsApp" : "Chat on WhatsApp";
+  const facebookTooltip = lang === "es" ? "Síguenos en Facebook" : "Follow us on Facebook";
 
   return (
     <motion.div
-      className="fixed bottom-8 right-6 z-50 flex flex-col items-end gap-2"
+      className="fixed bottom-8 right-6 z-50 flex flex-col items-end gap-3"
       initial={{ opacity: 0, x: 60 }}
       animate={{ opacity: visible ? 1 : 0, x: visible ? 0 : 60 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
       style={{ pointerEvents: visible ? "auto" : "none" }}
     >
-      {/* Tooltip */}
-      <motion.span
-        className="bg-card border border-border text-foreground text-xs font-semibold px-3 py-1.5 shadow-lg whitespace-nowrap"
-        style={{ fontFamily: "'Montserrat', sans-serif" }}
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 6 }}
-        transition={{ duration: 0.35, delay: 0.15 }}
-      >
-        {tooltip}
-      </motion.span>
+      {/* Facebook */}
+      <div className="flex items-center gap-2.5">
+        <motion.span
+          className="bg-card border border-border text-foreground text-xs font-semibold px-3 py-1.5 shadow-lg whitespace-nowrap"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+          initial={{ opacity: 0, x: 8 }}
+          animate={{ opacity: visible ? 1 : 0, x: visible ? 0 : 8 }}
+          transition={{ duration: 0.35, delay: 0.1 }}
+        >
+          {facebookTooltip}
+        </motion.span>
+        <a
+          href={FACEBOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook"
+          className="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
+          style={{ backgroundColor: "#1877F2" }}
+        >
+          <svg viewBox="0 0 24 24" fill="white" className="w-7 h-7">
+            <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.026 4.388 11.02 10.125 11.927v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.265h3.328l-.532 3.49h-2.796v8.437C19.612 23.093 24 18.099 24 12.073z" />
+          </svg>
+        </a>
+      </div>
 
-      {/* Button */}
-      <a
-        href="https://wa.me/15712742030"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp"
-        className="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
-        style={{ backgroundColor: "#25D366" }}
-      >
-        <svg viewBox="0 0 24 24" fill="white" className="w-7 h-7">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-        </svg>
-      </a>
+      {/* WhatsApp */}
+      <div className="flex items-center gap-2.5">
+        <motion.span
+          className="bg-card border border-border text-foreground text-xs font-semibold px-3 py-1.5 shadow-lg whitespace-nowrap"
+          style={{ fontFamily: "'Montserrat', sans-serif" }}
+          initial={{ opacity: 0, x: 8 }}
+          animate={{ opacity: visible ? 1 : 0, x: visible ? 0 : 8 }}
+          transition={{ duration: 0.35, delay: 0.15 }}
+        >
+          {whatsappTooltip}
+        </motion.span>
+        <a
+          href="https://wa.me/15712742030"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp"
+          className="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform"
+          style={{ backgroundColor: "#25D366" }}
+        >
+          <svg viewBox="0 0 24 24" fill="white" className="w-7 h-7">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        </a>
+      </div>
     </motion.div>
   );
 }
