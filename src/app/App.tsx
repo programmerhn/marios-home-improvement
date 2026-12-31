@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, createContext, useContext } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
 import {
   Phone,
   Mail,
@@ -446,12 +446,34 @@ const WHY_ICONS = [Award, MessageSquare, ThumbsUp, Shield, Lightbulb, Leaf];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="fixed top-0 left-0 right-0 h-[2px] z-[70] origin-left pointer-events-none"
+      style={{
+        scaleX,
+        background: "linear-gradient(90deg, rgba(201,162,39,0.5), #F6DC8C, #C9A227)",
+        boxShadow: "0 0 10px rgba(201,162,39,0.55)",
+      }}
+    />
+  );
+}
+
 function GoldDivider() {
   return (
-    <div className="flex items-center gap-3 justify-center my-4">
-      <div className="h-px w-12 bg-primary" />
-      <div className="w-2 h-2 rotate-45 bg-primary" />
-      <div className="h-px w-12 bg-primary" />
+    <div className="flex items-center gap-3 justify-center my-4" aria-hidden="true">
+      <div
+        className="h-px w-16"
+        style={{ background: "linear-gradient(to left, #C9A227, transparent)" }}
+      />
+      <div className="w-2 h-2 rotate-45 bg-primary shadow-[0_0_8px_rgba(201,162,39,0.65)]" />
+      <div
+        className="h-px w-16"
+        style={{ background: "linear-gradient(to right, #C9A227, transparent)" }}
+      />
     </div>
   );
 }
@@ -559,9 +581,11 @@ function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-background/98 backdrop-blur shadow-lg shadow-black/30" : "bg-card"
-      } border-b border-border`}
+      className={`sticky top-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-background/85 backdrop-blur-md shadow-xl shadow-black/40 border-b border-primary/20"
+          : "bg-card/95 backdrop-blur-sm border-b border-border"
+      }`}
     >
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
         {/* Logo */}
@@ -593,7 +617,7 @@ function Nav() {
             <a
               key={l.href}
               href={l.href}
-              className="text-foreground/80 hover:text-primary text-sm font-semibold tracking-wide transition-colors uppercase"
+              className="relative py-1 text-foreground/80 hover:text-primary text-sm font-semibold tracking-wider transition-colors uppercase after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100"
               style={{ fontFamily: "'Montserrat', sans-serif" }}
             >
               {l.label}
@@ -719,8 +743,8 @@ function Hero() {
             className="w-full h-full object-cover"
           />
         </motion.div>
-        {/* Single static overlay so brightness stays perfectly constant during transitions */}
-        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-background/95 via-background/75 to-transparent pointer-events-none" />
+        {/* Single static cinematic vignette + warm gold ambient light */}
+        <div className="absolute inset-0 z-[3] hero-vignette pointer-events-none" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-24 w-full">
@@ -792,16 +816,31 @@ function Hero() {
           <button
             key={i}
             onClick={() => goToSlide(i)}
-            className={`transition-all duration-500 ${
-              i === slide ? "w-8 h-2 bg-primary" : "w-2 h-2 bg-foreground/30 hover:bg-primary/50"
+            className={`relative overflow-hidden transition-all duration-500 ${
+              i === slide ? "w-14 h-[3px] bg-foreground/25" : "w-6 h-[3px] bg-foreground/25 hover:bg-primary/50"
             }`}
             aria-label={`Slide ${i + 1}`}
-          />
+          >
+            {i === slide && (
+              <span
+                key={tick}
+                className="cinematic-progress-fill block w-full h-full bg-primary"
+              />
+            )}
+          </button>
         ))}
       </div>
 
-      <div className="absolute bottom-8 right-8 hidden md:flex flex-col items-center gap-2 z-10">
-        <ChevronDown size={20} className="text-primary animate-bounce" style={{ animationDuration: "2s" }} />
+      <div className="absolute bottom-8 right-8 hidden md:flex flex-col items-center gap-2 z-10 pointer-events-none" aria-hidden="true">
+        <span
+          className="text-[10px] tracking-[0.28em] uppercase text-primary/70"
+          style={{ fontFamily: "'Montserrat', sans-serif", writingMode: "vertical-rl" }}
+        >
+          Scroll
+        </span>
+        <div className="w-px h-10 bg-foreground/15 overflow-hidden">
+          <div className="cinematic-scroll-line w-full h-full bg-gradient-to-b from-primary to-primary/20" />
+        </div>
       </div>
     </section>
   );
@@ -826,8 +865,8 @@ function TrustBar() {
               viewport={{ once: false, amount: 0.4 }}
               className="flex items-center gap-3 justify-center md:justify-start"
             >
-              <div className="w-9 h-9 rounded-full bg-primary-foreground/20 flex items-center justify-center flex-shrink-0">
-                <Icon size={16} className="text-primary-foreground" />
+              <div className="w-10 h-10 rounded-full bg-primary-foreground/15 border border-primary-foreground/20 flex items-center justify-center flex-shrink-0">
+                <Icon size={17} strokeWidth={1.6} className="text-primary-foreground" />
               </div>
               <span
                 className="text-primary-foreground font-bold text-sm leading-tight"
@@ -857,12 +896,18 @@ function About() {
           viewport={{ once: false, amount: 0.3 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
         >
-          <div className="aspect-[4/3] overflow-hidden bg-secondary">
-            <img
-              src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=900&h=675&fit=crop&auto=format"
-              alt="Mario's Home Improvement team at work"
-              className="w-full h-full object-cover"
-            />
+          <div className="relative p-2">
+            {/* Subtle architectural gold corner accents */}
+            <div className="pointer-events-none absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-primary/60" aria-hidden="true" />
+            <div className="pointer-events-none absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-primary/60" aria-hidden="true" />
+            <div className="aspect-[4/3] overflow-hidden bg-secondary relative">
+              <img
+                src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=900&h=675&fit=crop&auto=format"
+                alt="Mario's Home Improvement team at work"
+                className="w-full h-full object-cover transition-transform duration-1000 hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-tr from-background/45 via-transparent to-transparent pointer-events-none" />
+            </div>
           </div>
           <div className="absolute -bottom-6 -right-4 md:-right-8 bg-card border border-border p-4 shadow-2xl flex items-center gap-4 max-w-[220px]">
             <ImageWithFallback
@@ -1029,33 +1074,36 @@ function ServiceCard({
   desc: string;
   detailsLabel: string;
   img: string;
-  Icon: React.ComponentType<{ size?: number; className?: string }>;
+  Icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 }) {
   const [hov, setHov] = useState(false);
   return (
     <div
-      className={`relative overflow-hidden border border-border transition-all duration-300 cursor-default ${
-        hov ? "border-primary/60 shadow-lg shadow-primary/10" : ""
+      className={`relative overflow-hidden border border-border bg-secondary transition-all duration-500 cursor-default ${
+        hov ? "border-primary/60 shadow-2xl shadow-primary/10 -translate-y-1" : ""
       }`}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
     >
-      <div className="h-48 overflow-hidden bg-secondary relative">
+      <div className="h-52 overflow-hidden bg-secondary relative">
         <img
           src={`https://images.unsplash.com/photo-${img}?w=600&h=400&fit=crop&auto=format`}
           alt={title}
-          className={`w-full h-full object-cover transition-transform duration-500 ${hov ? "scale-105" : "scale-100"}`}
+          className={`w-full h-full object-cover transition-transform duration-700 ease-out ${hov ? "scale-110" : "scale-100"}`}
         />
-        <div className="absolute inset-0 bg-background/50" />
+        {/* Seamless blend from photo into card body */}
+        <div className="absolute inset-0 bg-gradient-to-t from-secondary via-background/35 to-background/20" />
         <div
-          className={`absolute top-4 left-4 w-11 h-11 flex items-center justify-center transition-colors duration-300 ${
-            hov ? "bg-primary" : "bg-background/80 border border-border"
+          className={`absolute top-4 left-4 w-11 h-11 rounded-sm flex items-center justify-center transition-all duration-300 ${
+            hov
+              ? "bg-primary shadow-lg shadow-primary/30"
+              : "icon-badge-modern backdrop-blur-md"
           }`}
         >
-          <Icon size={20} className={hov ? "text-primary-foreground" : "text-primary"} />
+          <Icon size={20} strokeWidth={1.5} className={hov ? "text-primary-foreground" : "text-primary"} />
         </div>
       </div>
-      <div className="bg-secondary p-6">
+      <div className="bg-secondary p-6 pt-3">
         <h3
           className="text-foreground font-black text-lg mb-2"
           style={{ fontFamily: "'Montserrat', sans-serif" }}
@@ -1075,9 +1123,15 @@ function ServiceCard({
           }`}
           style={{ fontFamily: "'Montserrat', sans-serif" }}
         >
-          {detailsLabel} <ChevronRight size={13} />
+          {detailsLabel} <ChevronRight size={13} strokeWidth={1.8} />
         </a>
       </div>
+      {/* Subtle gold reveal line on hover */}
+      <div
+        className={`h-[2px] w-full bg-gradient-to-r from-transparent via-primary to-transparent transition-opacity duration-500 ${
+          hov ? "opacity-100" : "opacity-0"
+        }`}
+      />
     </div>
   );
 }
@@ -1094,7 +1148,13 @@ function CTABanner() {
           alt="Construction background"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-background/88" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(201,162,39,0.14) 0%, rgba(11,24,41,0.88) 55%, rgba(11,24,41,0.95) 100%)",
+          }}
+        />
       </div>
       <motion.div
         className="relative z-10 max-w-5xl mx-auto text-center"
@@ -1176,8 +1236,8 @@ function WhyUs() {
                 whileInView="visible"
                 viewport={{ once: false, amount: 0.2 }}
               >
-                <div className="w-12 h-12 bg-card border border-primary/30 flex items-center justify-center flex-shrink-0 mt-1">
-                  <Icon size={20} className="text-primary" />
+                <div className="w-12 h-12 rounded-sm icon-badge-modern flex items-center justify-center flex-shrink-0 mt-1 transition-transform duration-300 hover:scale-105">
+                  <Icon size={20} strokeWidth={1.5} className="text-primary" />
                 </div>
                 <div>
                   <h3
@@ -1460,8 +1520,8 @@ function Contact() {
                 { label: t.contact.info.hours, value: t.contact.info.hoursVal, href: undefined, Icon: Clock },
               ].map(({ label, value, href, Icon }) => (
                 <div key={label} className="flex gap-5 items-start">
-                  <div className="w-11 h-11 bg-card border border-primary/30 flex items-center justify-center flex-shrink-0">
-                    <Icon size={17} className="text-primary" />
+                  <div className="w-11 h-11 rounded-sm icon-badge-modern flex items-center justify-center flex-shrink-0">
+                    <Icon size={18} strokeWidth={1.5} className="text-primary" />
                   </div>
                   <div>
                     <div
@@ -1860,7 +1920,9 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={{ lang, setLang }}>
-      <div className="bg-background text-foreground min-h-screen">
+      <div className="bg-background text-foreground min-h-screen relative">
+        <div className="cinematic-grain" aria-hidden="true" />
+        <ScrollProgress />
         <TopBar />
         <Nav />
         <Hero />
