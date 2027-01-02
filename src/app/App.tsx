@@ -717,8 +717,11 @@ function Hero() {
   const currSrc = `https://images.unsplash.com/photo-${HERO_IMAGES[slide]}?w=1800&h=1000&fit=crop&auto=format`;
 
   return (
-    <section id="home" className="relative min-h-[88vh] flex items-center overflow-hidden bg-background">
-      {/* Dual-layer seamless crossfade: static opaque base + fresh top layer fading 0 -> 1 */}
+    <section
+      id="home"
+      className="relative h-[620px] sm:h-[680px] lg:h-[88vh] lg:min-h-[680px] lg:max-h-[860px] flex items-center overflow-hidden bg-background"
+    >
+      {/* Dual-layer seamless crossfade inside a fixed-height container so images never resize */}
       <div className="absolute inset-0">
         <img
           src={prevSrc}
@@ -726,7 +729,7 @@ function Hero() {
           aria-hidden="true"
           loading="eager"
           decoding="sync"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         <motion.div
           key={tick}
@@ -740,26 +743,28 @@ function Hero() {
             alt={t.hero.slides[slide].tag}
             loading="eager"
             decoding="sync"
-            className="w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
         </motion.div>
         {/* Single static cinematic vignette + warm gold ambient light */}
         <div className="absolute inset-0 z-[3] hero-vignette pointer-events-none" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-24 w-full">
-        <div className="max-w-2xl">
-          <div className="min-h-[210px] sm:min-h-[250px] md:min-h-[300px]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 w-full">
+        <div className="max-w-3xl">
+          {/* Grid stacking keeps exact height & prevents subtitle/buttons from jumping */}
+          <div className="relative h-[220px] sm:h-[260px] lg:h-[310px] mb-6 flex items-end">
             <AnimatePresence mode="wait">
               <motion.div
                 key={slide}
+                className="w-full"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
               >
                 <div
-                  className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary px-4 py-2 text-xs font-bold uppercase tracking-widest mb-6"
+                  className="inline-flex items-center gap-2 bg-primary/20 border border-primary/40 text-primary px-4 py-2 text-xs font-bold uppercase tracking-widest mb-5"
                   style={{ fontFamily: "'Montserrat', sans-serif" }}
                 >
                   <Star size={12} fill="currentColor" />
@@ -767,17 +772,15 @@ function Hero() {
                 </div>
 
                 <h1
-                  className="text-foreground font-black leading-none mb-6"
+                  className="text-foreground font-black leading-[1.02]"
                   style={{
                     fontFamily: "'Montserrat', sans-serif",
-                    fontSize: "clamp(2.6rem, 7vw, 5.5rem)",
-                    lineHeight: 1.0,
+                    fontSize: "clamp(2.25rem, 5.4vw, 4.75rem)",
                   }}
                 >
                   {current.heading.map((line, i) => (
-                    <span key={i}>
+                    <span key={i} className="block">
                       {i === 1 ? <span className="text-primary">{line}</span> : line}
-                      <br />
                     </span>
                   ))}
                 </h1>
